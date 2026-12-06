@@ -381,7 +381,9 @@ function layout({ title, description, active, content, pathName, extra = "", bod
   return `<!doctype html>
 <html lang="en-GB">
 <head>
+  <!-- build: pages-cms-v1 -->
   <meta charset="utf-8">
+  <meta name="generator" content="Nest &amp; Posy static site (Pages CMS)">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
