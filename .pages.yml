@@ -1,0 +1,206 @@
+# Pages CMS configuration
+# Docs: https://pagescms.org/docs/configuration/
+#
+# Content lives in /content as Markdown with YAML front matter.
+# Saving in Pages CMS commits to this repository. The GitHub Action in
+# .github/workflows/build.yml then rebuilds the static site and publishes
+# it to the `deploy` branch.
+
+media:
+  input: public_html/images
+  output: /images
+
+content:
+  - name: posts
+    label: Blog posts
+    icon: News01
+    type: collection
+    path: content/posts
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+      - name: excerpt
+        label: Short summary
+        type: text
+        required: true
+      - name: image
+        label: Cover image
+        type: image
+        options:
+          rename: safe
+      - name: read_time
+        label: Read time (optional)
+        type: string
+        default: ""
+      - name: author
+        label: Author
+        type: string
+        default: nestandposy
+      - name: draft
+        label: Draft (hide from the site)
+        type: boolean
+        default: false
+      - name: body
+        label: Article
+        type: rich-text
+
+  - name: portfolio
+    label: Portfolio & seasonal designs
+    icon: Image01
+    type: collection
+    path: content/portfolio
+    filename: "{primary}.md"
+    view:
+      fields: [title, order, seasonal, available]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Design name
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+        default: 10
+      - name: image
+        label: Image
+        type: image
+        options:
+          rename: safe
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: seasonal
+        label: In season now
+        type: boolean
+        default: false
+      - name: available
+        label: Available to order
+        type: boolean
+        default: true
+      - name: price
+        label: Price label (optional)
+        type: string
+        default: ""
+      - name: payment_link
+        label: SumUp payment link (optional)
+        type: string
+        default: ""
+      - name: body
+        label: Extra detail (optional)
+        type: rich-text
+
+  - name: events
+    label: Events & workshops
+    icon: Calendar01
+    type: collection
+    path: content/events
+    filename: "{primary}.md"
+    fields:
+      - name: title
+        label: Event name
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+        default: 10
+      - name: date_text
+        label: Date and time
+        type: string
+        default: Date and time is TBD
+      - name: location
+        label: Venue
+        type: string
+      - name: address
+        label: Full address
+        type: text
+      - name: cta
+        label: Button label
+        type: select
+        options:
+          values: [RSVP, Buy Tickets]
+        default: RSVP
+      - name: blurb
+        label: More info
+        type: text
+
+  - name: notifications
+    label: Notifications
+    icon: Notification01
+    type: collection
+    path: content/notifications
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, published]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: published
+        label: Published
+        type: boolean
+        default: true
+      - name: pinned
+        label: Pin to the top
+        type: boolean
+        default: false
+      - name: body
+        label: Message
+        type: rich-text
+
+  - name: settings
+    label: Site settings
+    icon: Settings01
+    type: file
+    path: content/settings.yml
+    fields:
+      - name: contact_email
+        label: Studio email
+        type: string
+      - name: show_notifications
+        label: Show notifications in the menu
+        type: boolean
+        default: true
+      - name: announcement_enabled
+        label: Show the announcement bar
+        type: boolean
+        default: false
+      - name: announcement_text
+        label: Announcement text
+        type: string
+      - name: announcement_link
+        label: Announcement link
+        type: string
+      - name: announcement_link_label
+        label: Announcement link label
+        type: string
+
+actions:
+  - name: publish
+    label: Publish website
+    icon: Rocket01
+    workflow: build.yml

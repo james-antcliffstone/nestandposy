@@ -1,0 +1,26 @@
+# Optional: upload the built site straight to your web host on every build.
+#
+# Copy this file to deploy-host.yml and add the secrets it needs in
+# GitHub → Settings → Secrets and variables → Actions. Use SFTP/FTPS if your
+# host supports it; plain FTP sends credentials in clear text.
+#
+# name: Deploy to web host
+# on:
+#   workflow_run:
+#     workflows: ["Build and publish site"]
+#     types: [completed]
+# jobs:
+#   ftp:
+#     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#         with:
+#           ref: deploy
+#       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+#         with:
+#           server: ${{ secrets.FTP_SERVER }}
+#           username: ${{ secrets.FTP_USERNAME }}
+#           password: ${{ secrets.FTP_PASSWORD }}
+#           local-dir: ./
+#           server-dir: /public_html/

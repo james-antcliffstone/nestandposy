@@ -1,0 +1,32 @@
+{
+  "name": "nest-and-posy",
+  "version": "1.0.0",
+  "description": "Nest & Posy \u2014 static florist website with Pages CMS content editing and a GitHub Actions build.",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/james-antcliffstone/nestandposy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/james-antcliffstone/nestandposy/issues"
+  },
+  "homepage": "https://github.com/james-antcliffstone/nestandposy#readme",
+  "private": true,
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^5.5.0",
+    "marked": "^18.4.0"
+  },
+  "devDependencies": {
+    "turndown": "^7.2.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

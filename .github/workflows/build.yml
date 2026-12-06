@@ -1,0 +1,61 @@
+name: Build and publish site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "tools/**"
+      - "public_html/css/**"
+      - "public_html/js/**"
+      - "public_html/images/**"
+      - "public_html/fonts/**"
+      - "public_html/admin/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".pages.yml"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: "Pages CMS context (JSON)"
+        required: false
+        default: "{}"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the static site
+        run: npm run build
+
+      - name: Publish to the deploy branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public_html
+          publish_branch: deploy
+          commit_message: "Publish site from content"
+          enable_jekyll: false
