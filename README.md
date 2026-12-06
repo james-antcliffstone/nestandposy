@@ -137,3 +137,24 @@ Then connect the repository to your web host (or enable GitHub Pages and point `
 - Photography and copy: Nest & Posy (from the original Wix site)
 - Fonts: Fraunces and Instrument Sans (Google Fonts, SIL Open Font License)
 - Build: static HTML/CSS/JS, no frameworks
+
+---
+
+## Repository branches
+
+The GitHub repository is **https://github.com/steveantcliff/nestandposy**.
+
+- **`main`** — project folder: the site lives inside `public_html/`, alongside this README.
+- **`deploy`** — the same site with `index.html`, `images/`, `css/`, `js/`, `fonts/` and `.htaccess` at the repository root. Use this branch if your host's Git deployment expects `index.html` at the root of the branch, or if you enable GitHub Pages from a branch.
+
+### Connecting the web host
+
+In your host's Git deployment screen:
+
+1. Choose the repository `steveantcliff/nestandposy`.
+2. Choose branch **`deploy`** if the deploy path is your web root. (Choose `main` only if you can set the deploy subdirectory to `public_html`.)
+3. Deploy, then visit `https://nestandposy.co.uk/`.
+
+If you prefer GitHub Pages: **Settings → Pages → Deploy from a branch → `deploy` / (root)**, then add the custom domain `nestandposy.co.uk` and point the domain's DNS at GitHub Pages. Add a `CNAME` file containing `nestandposy.co.uk` if GitHub doesn't create one automatically.
+
+After deployment, check that `https://nestandposy.co.uk/images/hero.jpg` loads, and that the forms open the visitor's email app with the enquiry filled in.
