@@ -2,101 +2,121 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: GPTBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Claude-User
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Applebot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: CCBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: Amazonbot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: YouBot
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: cohere-ai
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 User-agent: meta-externalagent
 Allow: /
 Disallow: /admin/
 Disallow: /cart.html
+Disallow: /checkout.html
 
 Sitemap: https://nestandposy.co.uk/sitemap.xml
 # AI-readable index: https://nestandposy.co.uk/llms.txt

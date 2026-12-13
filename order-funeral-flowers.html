@@ -63,7 +63,7 @@
       <a class="icon-btn icon-btn--members" href="memberships.html" aria-label="Members sign in" title="Members sign in">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
       </a>
-      <a class="icon-btn" href="cart.html" aria-label="Shopping bag" title="Shopping bag">
+      <a class="icon-btn" href="cart.html" aria-label="Shopping bag, 0 items" title="Shopping bag">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="cart-count" aria-hidden="true">0</span>
       </a>
@@ -81,7 +81,7 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="blog.html">Blog</a>
         <a href="memberships.html">Memberships</a>
-        <a href="cart.html">Shopping bag (0)</a>
+        <a href="cart.html" data-cart-label>Shopping bag (0)</a>
   </nav>
 </header>
   <main id="main">
@@ -114,7 +114,12 @@
     <p>A soft, hand-tied bouquet in whites, creams and muted greens.</p>
     <div class="product-card__foot">
       <span class="product-card__price">Price on request</span>
-      <a class="btn" href="book-funeral-flowers.html?item=Classic%20Sympathy%20Bouquet">Order this</a>
+      <button class="btn" type="button" data-add-to-basket
+              data-slug="classic-sympathy-bouquet"
+              data-title="Classic Sympathy Bouquet"
+              data-price="Price on request"
+              data-image="https://nestandposy.co.uk/images/gallery-eternal.webp"
+              data-category="funeral-flowers">Add to basket</button>
     </div>
   </div>
 </article>
@@ -128,7 +133,12 @@
     <p>An elegant standing spray for the service or wake.</p>
     <div class="product-card__foot">
       <span class="product-card__price">Price on request</span>
-      <a class="btn" href="book-funeral-flowers.html?item=Standing%20Spray">Order this</a>
+      <button class="btn" type="button" data-add-to-basket
+              data-slug="standing-spray"
+              data-title="Standing Spray"
+              data-price="Price on request"
+              data-image="https://nestandposy.co.uk/images/portfolio-funeral.jpg"
+              data-category="funeral-flowers">Add to basket</button>
     </div>
   </div>
 </article>
@@ -142,7 +152,12 @@
     <p>A gentle arrangement of roses and seasonal foliage.</p>
     <div class="product-card__foot">
       <span class="product-card__price">Price on request</span>
-      <a class="btn" href="book-funeral-flowers.html?item=Rose%20Tribute">Order this</a>
+      <button class="btn" type="button" data-add-to-basket
+              data-slug="rose-tribute"
+              data-title="Rose Tribute"
+              data-price="Price on request"
+              data-image="https://nestandposy.co.uk/images/gallery-romantic.webp"
+              data-category="funeral-flowers">Add to basket</button>
     </div>
   </div>
 </article>
@@ -231,6 +246,7 @@
     </div>
   </div>
   <script src="js/main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="js/shop.js" defer></script>
   
 </body>
 </html>
