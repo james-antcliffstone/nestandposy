@@ -108,22 +108,10 @@ const social = {
     color: "#E1306C",
     svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`,
   },
-  youtube: {
-    color: "#FF0000",
-    svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2c-.2-1-1-1.8-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4c-1 .2-1.8 1-2 2C2 9 2 12 2 12s0 3 .4 4.8c.2 1 1 1.8 2 2 1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4c1-.2 1.8-1 2-2C22 15 22 12 22 12s0-3-.4-4.8zM9.8 15.3V8.7l6 3.3-6 3.3z"/></svg>`,
-  },
-  x: {
-    color: "#000000",
-    svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2l7.3-8.4L2.2 3h6.4l4.4 5.9L17.8 3zm-1.1 16.1h1.7L7.5 4.8H5.6l11.1 14.3z"/></svg>`,
-  },
-  linkedin: {
-    color: "#0A66C2",
-    svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 8.3H3.3V21h3.2V8.3zM4.9 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM21 13.7c0-3.2-1.7-4.7-4-4.7-1.8 0-2.6 1-3.1 1.7V8.3h-3.2V21h3.2v-6.8c0-1.5.7-2.4 2-2.4 1.2 0 1.9.8 1.9 2.4V21H21v-7.3z"/></svg>`,
-  },
-  tiktok: {
-    color: "#000000",
-    svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 2h-3v13.1a2.6 2.6 0 1 1-2.2-2.6v-3a5.6 5.6 0 1 0 5.2 5.6V8.9c1 .7 2.1 1.1 3.4 1.2V7c-2-.1-3.4-1.9-3.4-5z"/></svg>`,
-  },
+
+
+
+
 };
 
 /* ----------------------------------------------------------------
@@ -327,10 +315,6 @@ function footer() {
   const socials = [
     ["facebook", "Facebook", "https://www.facebook.com/"],
     ["instagram", "Instagram", "https://www.instagram.com/"],
-    ["youtube", "YouTube", "https://www.youtube.com/"],
-    ["x", "X", "https://www.x.com/"],
-    ["linkedin", "LinkedIn", "https://www.linkedin.com/"],
-    ["tiktok", "TikTok", "https://www.tiktok.com/"],
   ]
     .map(
       ([key, label, href]) =>
@@ -1068,7 +1052,6 @@ posts.forEach((p, i) => {
     <div class="article-share container">
       <span>Share</span>
       <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE + "/blog-" + p.slug + ".html")}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" style="background:#1877F2;color:#fff;border-color:#1877F2">${social.facebook.svg}</a>
-      <a href="https://x.com/intent/tweet?url=${encodeURIComponent(SITE + "/blog-" + p.slug + ".html")}&text=${encodeURIComponent(p.title)}" target="_blank" rel="noopener noreferrer" aria-label="Share on X" style="background:#000;color:#fff;border-color:#000">${social.x.svg}</a>
       <a href="mailto:?subject=${encodeURIComponent(p.title)}&body=${encodeURIComponent(SITE + "/blog-" + p.slug + ".html")}" aria-label="Share by email">${icons.mail}</a>
     </div>
   </article>
