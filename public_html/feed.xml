@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Nest &amp; Posy Journal</title>
+    <link>https://nestandposy.co.uk/blog.html</link>
+    <atom:link href="https://nestandposy.co.uk/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Floral inspiration, seasonal advice and stories from the Nest &amp; Posy studio in North Walsham, Norfolk.</description>
+    <language>en-gb</language>
+    <lastBuildDate>Sun, 13 Dec 2026 12:44:56 GMT</lastBuildDate>
+    <item>
+      <title>Custom Floral Arrangements for Every Occasion</title>
+      <link>https://nestandposy.co.uk/blog-custom-floral-arrangements-for-every-occasion.html</link>
+      <guid isPermaLink="true">https://nestandposy.co.uk/blog-custom-floral-arrangements-for-every-occasion.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Flowers have a unique ability to convey emotions, celebrate milestones, and enhance the beauty of any setting. Whether you are planning a wedding, hosting a birthday party, or simply want to brighten someone's day…</description>
+    </item>
+    <item>
+      <title>Planning Funeral Flowers: A Guide to Sympathy Bouquets</title>
+      <link>https://nestandposy.co.uk/blog-planning-funeral-flowers-a-guide-to-sympathy-bouquets.html</link>
+      <guid isPermaLink="true">https://nestandposy.co.uk/blog-planning-funeral-flowers-a-guide-to-sympathy-bouquets.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>When a loved one passes away, finding the right way to express your condolences can be challenging. One of the most heartfelt gestures is sending or arranging funeral flowers…</description>
+    </item>
+    <item>
+      <title>Top Wedding Flower Trends for 2024</title>
+      <link>https://nestandposy.co.uk/blog-top-wedding-flower-trends-for-2024.html</link>
+      <guid isPermaLink="true">https://nestandposy.co.uk/blog-top-wedding-flower-trends-for-2024.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Weddings are a celebration of love, and flowers play a crucial role in setting the mood and enhancing the beauty of the occasion. As we step into 2024, couples are looking for fresh and innovative ways…</description>
+    </item>
+  </channel>
+</rss>

@@ -109,6 +109,30 @@ Until then, payment links are the safe, working option.
 
 ---
 
+## SEO and AI search
+
+The site is built to be discoverable by search engines and AI assistants:
+
+- Unique page titles, meta descriptions, canonical URLs, Open Graph and Twitter cards
+- `en-GB` language, North Walsham/Norfolk local signals and a descriptive `Florist` entity
+- JSON-LD for the business (`Florist`/`LocalBusiness`), `WebSite`, `WebPage`, `BreadcrumbList`, `CollectionPage`, `Product`/`Offer`, `BlogPosting`, `VisualArtwork`, `Service`, `FAQPage` and `Event`
+- Visible breadcrumbs, product/price content and an ordering FAQ in plain HTML
+- `sitemap.xml` with `lastmod`, `feed.xml` RSS, `llms.txt` and a `robots.txt` that explicitly allows major AI search crawlers
+- `noindex` on the cart, memberships, 404 and admin; the admin area is also disallowed in `robots.txt`
+- Descriptive image alt text, lazy loading and no JavaScript-only content
+
+**This does not guarantee Google rankings or that an AI will recommend the shop.** It makes the site eligible and easy to understand. Local visibility still depends on:
+
+- A verified **Google Business Profile** with the right categories, opening hours, photos, services, posts and reviews
+- **Reviews** from real customers
+- Consistent **name, address and phone** everywhere — the site currently has the address and email but no public phone number
+- Local citations and links (North Walsham Garden Centre, Norfolk directories, wedding and funeral directories, local press)
+- Content that answers local searches, not only generic flower-care posts
+- Google Search Console / Bing Webmaster Tools verification and sitemap submission
+- Time, authority and citations — AI answers choose sources unpredictably and often favour established, well-cited businesses
+
+Once real product prices are added, the product pages emit `Offer` data with GBP prices and availability; while a product says **Price on request**, no offer price is emitted because there is no fixed price to declare.
+
 ## Local development
 
 ```bash

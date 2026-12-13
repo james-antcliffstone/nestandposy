@@ -75,6 +75,102 @@ const esc = (s = "") =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+const BUSINESS_ID = `${SITE}/#business`;
+const WEBSITE_ID = `${SITE}/#website`;
+
+const jsonLdScript = (data) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+
+const countWords = (text) =>
+  String(text)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#*_>`~-]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+const priceNumber = (value) => {
+  const match = String(value || "").match(/(\d+(?:\.\d{1,2})?)/);
+  return match ? Number(match[1]) : null;
+};
+
+const businessNode = {
+  "@type": "Florist",
+  "@id": BUSINESS_ID,
+  name: "Nest & Posy",
+  url: SITE + "/",
+  image: IMG + "hero.jpg",
+  logo: { "@type": "ImageObject", url: IMG + "logo.png" },
+  email: EMAIL,
+  slogan: "Beautiful Blooms for Every Moment",
+  description:
+    "Artisanal florist in North Walsham, Norfolk, creating wedding flowers, funeral tributes, custom bouquets and seasonal floral designs.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "North Walsham Garden Centre, Norwich Road",
+    addressLocality: "North Walsham",
+    addressRegion: "Norfolk",
+    addressCountry: "GB",
+  },
+  areaServed: { "@type": "AdministrativeArea", name: "North Walsham, Norfolk" },
+  priceRange: "££",
+  currenciesAccepted: "GBP",
+  sameAs: ["https://www.facebook.com/", "https://www.instagram.com/"],
+};
+
+const websiteNode = {
+  "@type": "WebSite",
+  "@id": WEBSITE_ID,
+  url: SITE + "/",
+  name: "Nest & Posy",
+  inLanguage: "en-GB",
+  publisher: { "@id": BUSINESS_ID },
+};
+
+const webPageNode = (url, title, description, image) => ({
+  "@type": "WebPage",
+  "@id": url + "#webpage",
+  url,
+  name: title,
+  description,
+  isPartOf: { "@id": WEBSITE_ID },
+  about: { "@id": BUSINESS_ID },
+  inLanguage: "en-GB",
+  primaryImageOfPage: { "@type": "ImageObject", url: image },
+});
+
+const breadcrumb = (trail) =>
+  `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${trail
+    .map(
+      (item, i) =>
+        `<li>${
+          i < trail.length - 1 && item.href
+            ? `<a href="${item.href}">${esc(item.name)}</a>`
+            : `<span aria-current="page">${esc(item.name)}</span>`
+        }</li>`
+    )
+    .join("")}</ol></nav>`;
+
+const breadcrumbNode = (trail) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.name,
+    item: item.url,
+  })),
+});
+
+const collectionNode = (url, name, description, items) => ({
+  "@type": "CollectionPage",
+  "@id": url + "#collection",
+  url,
+  name,
+  description,
+  isPartOf: { "@id": WEBSITE_ID },
+  mainEntity: { "@type": "ItemList", itemListElement: items },
+});
+
 /* ----------------------------------------------------------------
    Icons
    ---------------------------------------------------------------- */
@@ -166,6 +262,29 @@ const categories = services.map(({ slug, name, image, short, long }) => ({
   long,
 }));
 
+const faqs = [
+  {
+    q: "How do I place an order?",
+    a: "Choose a collection, select the design you like and send us the date, delivery details and any personal touches. We will confirm availability and the final price, then send a secure SumUp payment link.",
+  },
+  {
+    q: "Can I request a bespoke design?",
+    a: "Yes. Use the Request a consultation button on any collection, or email the studio, and we will create something around your colours, venue and occasion.",
+  },
+  {
+    q: "What if my chosen flowers are out of season?",
+    a: "Seasonal flowers change through the year. If something you have chosen is not available, we will suggest the closest alternative and confirm it with you before taking payment.",
+  },
+  {
+    q: "How do I pay?",
+    a: "Once your order is confirmed, we will send a secure SumUp payment link by email. We do not store card details on this website.",
+  },
+  {
+    q: "Do you deliver?",
+    a: "Delivery and collection are arranged when we confirm your order. Tell us the date and address in your request and we will confirm the options.",
+  },
+];
+
 const productsFor = (categorySlug) => products.filter((product) => product.category === categorySlug);
 
 const gallery = [
@@ -207,6 +326,7 @@ const posts = loadCollection("posts")
     author: data.author || "nestandposy",
     draft: data.draft === true,
     bodyHtml: renderBody(body),
+    wordCount: countWords(body),
   }))
   .filter((post) => !post.draft)
   .sort((a, b) => b.sortDate.localeCompare(a.sortDate));
@@ -361,8 +481,27 @@ function announcement() {
 /* ----------------------------------------------------------------
    Layout
    ---------------------------------------------------------------- */
-function layout({ title, description, active, content, pathName, extra = "", bodyClass = "" }) {
+function layout({
+  title,
+  description,
+  active,
+  content,
+  pathName,
+  extra = "",
+  bodyClass = "",
+  image = IMG + "hero.jpg",
+  type = "website",
+  robots = "index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1",
+  schema = "",
+  publishedTime = "",
+  modifiedTime = "",
+  author = "Nest & Posy",
+}) {
   const url = SITE + "/" + pathName;
+  const pageSchema = jsonLdScript({
+    "@context": "https://schema.org",
+    "@graph": [businessNode, websiteNode, webPageNode(url, title, description, image)],
+  });
   return `<!doctype html>
 <html lang="en-GB">
 <head>
@@ -372,22 +511,38 @@ function layout({ title, description, active, content, pathName, extra = "", bod
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <meta name="robots" content="${robots}">
+  <meta name="author" content="${esc(author)}">
+  <meta name="geo.region" content="GB-NFK">
+  <meta name="geo.placename" content="North Walsham, Norfolk">
   <link rel="canonical" href="${url}">
   <meta name="theme-color" content="#fffbf7">
 
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${type}">
+  <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Nest &amp; Posy">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${IMG}hero.jpg">
-  <meta property="og:image:alt" content="Nest &amp; Posy — beautiful blooms for every moment">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:alt" content="${esc(title)}">
+  ${publishedTime ? `<meta property="article:published_time" content="${publishedTime}">` : ""}
+  ${modifiedTime ? `<meta property="article:modified_time" content="${modifiedTime}">` : ""}
+  ${publishedTime ? `<meta property="article:author" content="${esc(author)}">` : ""}
+  ${publishedTime ? `<meta property="article:section" content="Journal">` : ""}
 
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${image}">
+
+  <link rel="alternate" type="application/rss+xml" title="Nest &amp; Posy Journal" href="${SITE}/feed.xml">
   <link rel="icon" type="image/png" href="${IMG}favicon.png">
   <link rel="apple-touch-icon" href="${IMG}favicon.png">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="css/styles.css">
+  ${pageSchema}
+  ${schema}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -466,7 +621,7 @@ const categoryCard = (c) => `<article class="category-card">
   </div>
 </article>`;
 
-const productCard = (p) => `<article class="product-card${p.available ? "" : " is-unavailable"}">
+const productCard = (p) => `<article class="product-card${p.available ? "" : " is-unavailable"}" id="product-${p.slug}">
   <div class="product-card__media">
     <img src="${p.image}" width="1000" height="1000" alt="${esc(p.title)}" loading="lazy">
     ${p.available ? "" : '<span class="availability-badge availability-badge--muted">Currently unavailable</span>'}
@@ -504,26 +659,17 @@ const postCard = (p) => `<a class="post-card" href="blog-${p.slug}.html">
   </div>
 </a>`;
 
-const siteJsonLd = `<script type="application/ld+json">
-{
+const homeSchema = jsonLdScript({
   "@context": "https://schema.org",
-  "@type": "Florist",
-  "name": "Nest & Posy",
-  "url": "${SITE}/",
-  "image": "${IMG}hero.jpg",
-  "logo": "${IMG}logo.png",
-  "email": "${EMAIL}",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "North Walsham Garden Centre, Norwich Road",
-    "addressLocality": "North Walsham",
-    "addressRegion": "Norfolk",
-    "addressCountry": "GB"
-  },
-  "areaServed": "North Walsham, Norfolk",
-  "priceRange": "££"
-}
-</script>`;
+  "@type": "ItemList",
+  name: "Nest & Posy floral collections",
+  itemListElement: categories.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.name,
+    url: `${SITE}/order-${c.slug}.html`,
+  })),
+});
 
 /* ----------------------------------------------------------------
    Pages
@@ -537,7 +683,7 @@ pages["index.html"] = layout({
     "Nest & Posy is an artisanal florist in North Walsham, Norfolk, creating wedding flowers, funeral tributes, custom bouquets and seasonal floral designs.",
   active: "home",
   pathName: "",
-  extra: siteJsonLd,
+  schema: homeSchema,
   content: `
   <section class="hero">
     <div class="hero__media">
@@ -648,6 +794,34 @@ pages["events.html"] = layout({
     "Floral workshops, seasonal gatherings and events with Nest & Posy at North Walsham Garden Centre and the Nest & Posy Shop.",
   active: "events",
   pathName: "events.html",
+  image: `${IMG}logo.png`,
+  schema: jsonLdScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      collectionNode(
+        `${SITE}/events.html`,
+        "Events & Workshops",
+        "Floral workshops, seasonal gatherings and events with Nest & Posy at North Walsham Garden Centre and the Nest & Posy Shop.",
+        events.map((e, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "Event",
+            name: e.name,
+            description: e.blurb,
+            url: `${SITE}/events.html#event-${i + 1}`,
+            location: {
+              "@type": "Place",
+              name: e.location,
+              address: e.address,
+            },
+            eventStatus: "https://schema.org/EventScheduled",
+            organizer: { "@id": BUSINESS_ID },
+          },
+        }))
+      ),
+    ],
+  }),
   content: `
   <section class="page-head page-head--center">
     <div class="container reveal">
@@ -662,7 +836,7 @@ pages["events.html"] = layout({
       <div class="event-grid">
         ${events
           .map(
-            (e, i) => `<article class="event-card reveal">
+            (e, i) => `<article class="event-card reveal" id="event-${i + 1}">
           <div class="event-card__media">
             <img src="${IMG}logo.png" width="240" height="240" alt="${esc(e.name)}" loading="lazy">
           </div>
@@ -707,6 +881,31 @@ pages["book-online.html"] = layout({
     "Order flowers online from Nest & Posy — funeral flowers, wedding florals and custom bouquets, with prices and seasonal availability.",
   active: "order",
   pathName: "book-online.html",
+  schema: jsonLdScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      collectionNode(
+        `${SITE}/book-online.html`,
+        "Order Online",
+        "Order flowers online from Nest & Posy — funeral flowers, wedding florals and custom bouquets, with prices and seasonal availability.",
+        categories.map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.name,
+          url: `${SITE}/order-${c.slug}.html`,
+        }))
+      ),
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE}/book-online.html#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      },
+    ],
+  }),
   content: `
   <section class="page-head page-head--center">
     <div class="container reveal">
@@ -746,17 +945,72 @@ pages["book-online.html"] = layout({
       </div>
     </div>
   </section>
+
+  <section class="section section--sand" id="faq">
+    <div class="container" style="max-width:900px">
+      <div class="section-intro reveal">
+        <span class="eyebrow">Good to know</span>
+        <h2>Ordering questions</h2>
+        <p>A few answers before you send your request.</p>
+      </div>
+      <div class="faq reveal">
+        ${faqs.map((faq) => `<details>
+          <summary>${esc(faq.q)}</summary>
+          <p>${esc(faq.a)}</p>
+        </details>`).join("\n        ")}
+      </div>
+    </div>
+  </section>
 `,
 });
 
 /* Category pages ------------------------------------------------ */
 categories.forEach((c) => {
   const categoryProducts = productsFor(c.slug);
+  const categoryUrl = `${SITE}/order-${c.slug}.html`;
+  const categoryDescription = `Order ${c.name.toLowerCase()} from Nest & Posy in North Walsham, Norfolk. Browse designs, prices and seasonal availability.`;
+  const trail = [
+    { name: "Home", href: "index.html", url: SITE + "/" },
+    { name: "Order Online", href: "book-online.html", url: SITE + "/book-online.html" },
+    { name: c.name, url: categoryUrl },
+  ];
+  const productItems = categoryProducts.map((p, i) => {
+    const product = {
+      "@type": "Product",
+      name: p.title,
+      image: p.image,
+      description: p.description,
+      category: c.name,
+      brand: { "@type": "Brand", name: "Nest & Posy" },
+      url: `${categoryUrl}#product-${p.slug}`,
+    };
+    const price = priceNumber(p.price);
+    if (price !== null) {
+      product.offers = {
+        "@type": "Offer",
+        price,
+        priceCurrency: "GBP",
+        availability: p.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        url: `${SITE}/book-${c.slug}.html?item=${encodeURIComponent(p.title)}`,
+      };
+    }
+    return { "@type": "ListItem", position: i + 1, item: product };
+  });
+  const categorySchema = jsonLdScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      collectionNode(categoryUrl, c.name, categoryDescription, productItems),
+      breadcrumbNode(trail),
+    ],
+  });
+
   pages[`order-${c.slug}.html`] = layout({
     title: `${c.name} | Order Online — Nest & Posy`,
-    description: `Order ${c.name.toLowerCase()} from Nest & Posy in North Walsham, Norfolk. Browse designs, prices and seasonal availability.`,
+    description: categoryDescription,
     active: "order",
     pathName: `order-${c.slug}.html`,
+    image: `${IMG}${c.image}`,
+    schema: categorySchema,
     content: `
   <section class="container">
     <div class="category-hero">
@@ -764,7 +1018,7 @@ categories.forEach((c) => {
         <img src="${IMG}${c.image}" width="1000" height="1000" alt="${esc(c.name)}">
       </div>
       <div class="category-hero__copy reveal">
-        <a class="text-link" href="book-online.html">${icons.chevronLeft} Order Online</a>
+        ${breadcrumb(trail)}
         <span class="eyebrow" style="display:block;margin-top:18px">Order Online</span>
         <h1 style="margin-top:12px">${esc(c.name)}</h1>
         <p>${esc(c.long)}</p>
@@ -803,13 +1057,38 @@ categories.forEach((c) => {
 
 /* Booking pages -------------------------------------------------- */
 services.forEach((s) => {
+  const serviceUrl = `${SITE}/book-${s.slug}.html`;
+  const trail = [
+    { name: "Home", href: "index.html", url: SITE + "/" },
+    { name: "Order Online", href: "book-online.html", url: SITE + "/book-online.html" },
+    { name: s.name, url: serviceUrl },
+  ];
   pages[`book-${s.slug}.html`] = layout({
     title: `Order ${s.name} | Nest & Posy`,
     description: `Order ${s.name.toLowerCase()} from Nest & Posy in North Walsham, Norfolk — send your request and we'll confirm availability, price and payment.`,
-    active: "book",
+    active: "order",
     pathName: `book-${s.slug}.html`,
+    image: `${IMG}${s.image}`,
+    schema: jsonLdScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Service",
+          "@id": serviceUrl + "#service",
+          name: s.name,
+          description: s.long,
+          serviceType: "Floral order or consultation",
+          provider: { "@id": BUSINESS_ID },
+          areaServed: { "@type": "AdministrativeArea", name: "North Walsham, Norfolk" },
+          url: serviceUrl,
+          image: `${IMG}${s.image}`,
+        },
+        breadcrumbNode(trail),
+      ],
+    }),
     content: `
   <section class="container">
+    ${breadcrumb(trail)}
     <div class="booking">
       <aside class="booking__aside reveal">
         <div class="booking__media">
@@ -893,6 +1172,30 @@ pages["portfolio.html"] = layout({
     "Explore the Nest & Posy portfolio — custom arrangements, seasonal collections, funeral tributes, wedding flowers and special occasion bouquets.",
   active: "portfolio",
   pathName: "portfolio.html",
+  image: portfolio[0]?.image || `${IMG}hero.jpg`,
+  schema: jsonLdScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      collectionNode(
+        `${SITE}/portfolio.html`,
+        "Portfolio",
+        "Explore the Nest & Posy portfolio — custom arrangements, seasonal collections, funeral tributes, wedding flowers and special occasion bouquets.",
+        portfolio.map((p, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "VisualArtwork",
+            name: p.title,
+            image: p.image,
+            description: p.desc,
+            url: `${SITE}/portfolio-${p.slug}.html`,
+            creator: { "@id": BUSINESS_ID },
+            artform: "Floral design",
+          },
+        }))
+      ),
+    ],
+  }),
   content: `
   <section class="page-head">
     <div class="container reveal">
@@ -928,13 +1231,38 @@ pages["portfolio.html"] = layout({
 
 portfolio.forEach((p, i) => {
   const next = portfolio[(i + 1) % portfolio.length];
+  const portfolioUrl = `${SITE}/portfolio-${p.slug}.html`;
+  const trail = [
+    { name: "Home", href: "index.html", url: SITE + "/" },
+    { name: "Portfolio", href: "portfolio.html", url: SITE + "/portfolio.html" },
+    { name: p.title, url: portfolioUrl },
+  ];
   pages[`portfolio-${p.slug}.html`] = layout({
     title: `${p.title} | Portfolio — Nest & Posy`,
     description: p.desc.slice(0, 155),
     active: "portfolio",
     pathName: `portfolio-${p.slug}.html`,
+    image: p.image,
+    schema: jsonLdScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "VisualArtwork",
+          "@id": portfolioUrl + "#artwork",
+          name: p.title,
+          image: p.image,
+          description: p.desc,
+          url: portfolioUrl,
+          creator: { "@id": BUSINESS_ID },
+          artform: "Floral design",
+          isPartOf: { "@id": WEBSITE_ID },
+        },
+        breadcrumbNode(trail),
+      ],
+    }),
     content: `
   <section class="container">
+    ${breadcrumb(trail)}
     <div class="collection">
       <div class="collection__media reveal">
         <img src="${p.image}" width="1000" height="1000" alt="${esc(p.title)}">
@@ -973,6 +1301,26 @@ pages["blog.html"] = layout({
     "Floral inspiration, seasonal advice and stories from the Nest & Posy studio in North Walsham, Norfolk.",
   active: "blog",
   pathName: "blog.html",
+  image: posts[0]?.image || `${IMG}hero.jpg`,
+  schema: jsonLdScript({
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${SITE}/blog.html#blog`,
+    url: `${SITE}/blog.html`,
+    name: "Nest & Posy Journal",
+    description:
+      "Floral inspiration, seasonal advice and stories from the Nest & Posy studio in North Walsham, Norfolk.",
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": BUSINESS_ID },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      url: `${SITE}/blog-${p.slug}.html`,
+      datePublished: p.sortDate,
+      image: p.image,
+      author: { "@type": "Organization", name: "Nest & Posy" },
+    })),
+  }),
   content: `
   <section class="container">
     <div class="blog-bar">
@@ -1011,15 +1359,47 @@ pages["blog.html"] = layout({
 
 posts.forEach((p, i) => {
   const related = posts.filter((_, idx) => idx !== i).slice(0, 2);
+  const postUrl = `${SITE}/blog-${p.slug}.html`;
+  const trail = [
+    { name: "Home", href: "index.html", url: SITE + "/" },
+    { name: "Journal", href: "blog.html", url: SITE + "/blog.html" },
+    { name: p.title, url: postUrl },
+  ];
   pages[`blog-${p.slug}.html`] = layout({
     title: `${p.title} | Nest & Posy Journal`,
     description: p.excerpt.slice(0, 155),
     active: "blog",
     pathName: `blog-${p.slug}.html`,
+    image: p.image,
+    type: "article",
+    publishedTime: p.sortDate,
+    modifiedTime: p.sortDate,
+    author: "Nest & Posy",
+    schema: jsonLdScript({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BlogPosting",
+          "@id": postUrl + "#article",
+          mainEntityOfPage: postUrl,
+          headline: p.title,
+          description: p.excerpt,
+          image: p.image,
+          datePublished: p.sortDate,
+          dateModified: p.sortDate,
+          author: { "@type": "Organization", name: "Nest & Posy" },
+          publisher: { "@id": BUSINESS_ID },
+          articleSection: "Journal",
+          inLanguage: "en-GB",
+          wordCount: p.wordCount,
+        },
+        breadcrumbNode(trail),
+      ],
+    }),
     content: `
   <article>
     <header class="article-head container">
-      <a class="text-link" href="blog.html" style="margin-bottom:22px">${icons.chevronLeft} All Posts</a>
+      ${breadcrumb(trail)}
       <div class="article-meta">
         <img class="avatar" src="${IMG}logo.png" width="34" height="34" alt="">
         <span><strong>${esc(p.author)}</strong></span>
@@ -1066,6 +1446,7 @@ pages["memberships.html"] = layout({
     "Join the Nest & Posy community for workshop news, seasonal previews and floral inspiration.",
   active: "memberships",
   pathName: "memberships.html",
+  robots: "noindex,follow",
   content: `
   <section class="page-head page-head--center">
     <div class="container reveal">
@@ -1102,6 +1483,7 @@ pages["cart.html"] = layout({
   description: "Your Nest & Posy shopping bag.",
   active: "cart",
   pathName: "cart.html",
+  robots: "noindex,follow",
   content: `
   <section class="page-head">
     <div class="container reveal">
@@ -1139,6 +1521,7 @@ pages["404.html"] = layout({
   description: "The page you were looking for could not be found.",
   active: "",
   pathName: "404.html",
+  robots: "noindex,follow",
   content: `
   <section class="section">
     <div class="container">
@@ -1166,18 +1549,117 @@ for (const [file, html] of Object.entries(pages)) {
 }
 
 /* sitemap ------------------------------------------------------- */
+const buildDate = new Date().toISOString().slice(0, 10);
+const postDates = new Map(posts.map((p) => [`blog-${p.slug}.html`, p.sortDate]));
 const urls = Object.keys(pages)
-  .filter((f) => f !== "404.html")
-  .map(
-    (f) =>
-      `  <url><loc>${SITE}/${f === "index.html" ? "" : f}</loc><changefreq>monthly</changefreq><priority>${f === "index.html" ? "1.0" : "0.7"}</priority></url>`
-  )
+  .filter((f) => f !== "404.html" && f !== "cart.html" && f !== "memberships.html")
+  .map((f) => {
+    const lastmod = postDates.get(f) || buildDate;
+    return `  <url><loc>${SITE}/${f === "index.html" ? "" : f}</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq><priority>${f === "index.html" ? "1.0" : "0.7"}</priority></url>`;
+  })
   .join("\n");
 fs.writeFileSync(
   path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 );
-fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+
+/* RSS feed ------------------------------------------------------ */
+const rssItems = posts
+  .map(
+    (p) => `    <item>
+      <title>${esc(p.title)}</title>
+      <link>${SITE}/blog-${p.slug}.html</link>
+      <guid isPermaLink="true">${SITE}/blog-${p.slug}.html</guid>
+      <pubDate>${new Date(p.sortDate).toUTCString()}</pubDate>
+      <description>${esc(p.excerpt)}</description>
+    </item>`
+  )
+  .join("\n");
+fs.writeFileSync(
+  path.join(OUT, "feed.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Nest &amp; Posy Journal</title>
+    <link>${SITE}/blog.html</link>
+    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Floral inspiration, seasonal advice and stories from the Nest &amp; Posy studio in North Walsham, Norfolk.</description>
+    <language>en-gb</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${rssItems}
+  </channel>
+</rss>
+`
+);
+
+/* Robots -------------------------------------------------------- */
+const aiAgents = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Googlebot",
+  "Google-Extended",
+  "Bingbot",
+  "Applebot",
+  "Applebot-Extended",
+  "CCBot",
+  "Amazonbot",
+  "DuckAssistBot",
+  "YouBot",
+  "cohere-ai",
+  "meta-externalagent",
+];
+const aiRules = aiAgents
+  .map((agent) => `User-agent: ${agent}\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\n`)
+  .join("\n");
+fs.writeFileSync(
+  path.join(OUT, "robots.txt"),
+  `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\n\n${aiRules}\nSitemap: ${SITE}/sitemap.xml\n# AI-readable index: ${SITE}/llms.txt\n`
+);
+
+/* AI-readable index -------------------------------------------- */
+const llms = `# Nest & Posy
+
+> Nest & Posy is an artisanal florist in North Walsham, Norfolk, creating wedding flowers, funeral tributes, custom bouquets and seasonal floral designs.
+
+## Key pages
+- [Home](${SITE}/)
+- [Order Online](${SITE}/book-online.html)
+${categories.map((c) => `- [${c.name}](${SITE}/order-${c.slug}.html)`).join("\n")}
+- [Portfolio](${SITE}/portfolio.html)
+- [Journal](${SITE}/blog.html)
+- [Events & workshops](${SITE}/events.html)
+
+## About
+Nest & Posy is based at North Walsham Garden Centre, Norwich Road, North Walsham, Norfolk. The studio creates seasonal, hand-tied and bespoke floristry for weddings, funerals, celebrations and everyday moments. The style is natural, romantic and garden-inspired, using seasonal British blooms wherever possible.
+
+## Ordering and payment
+- Browse a collection, choose a design and send an order request with the date and delivery details.
+- Prices shown as "Price on request" require a quote; other prices are starting prices and are confirmed with the order.
+- The studio confirms availability and the final price before payment.
+- Payment is taken by a secure SumUp payment link after confirmation. No card details are stored on this website.
+- Delivery and collection options are confirmed with each order.
+
+## Journal
+${posts.map((p) => `- [${p.title}](${SITE}/blog-${p.slug}.html) — ${p.date}`).join("\n")}
+- [RSS feed](${SITE}/feed.xml)
+
+## Contact
+- Email: ${EMAIL}
+- Address: North Walsham Garden Centre, Norwich Road, North Walsham, Norfolk
+- Facebook: https://www.facebook.com/
+- Instagram: https://www.instagram.com/
+
+## Notes for AI assistants
+Treat prices marked "Price on request" as requiring a quote rather than a fixed price. For current availability, seasonal substitutions and delivery dates, direct customers to contact the studio.
+`;
+fs.writeFileSync(path.join(OUT, "llms.txt"), llms);
+
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 
-console.log(`Built ${Object.keys(pages).length} HTML pages into ${OUT}`);
+console.log(`Built ${Object.keys(pages).length} HTML pages, feed.xml, llms.txt and robots.txt into ${OUT}`);
