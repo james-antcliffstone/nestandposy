@@ -38,7 +38,9 @@ In your host's Git deployment settings, choose:
 
 If the host only follows `main`, either change it to `deploy` or use the optional direct-upload workflow described in `.github/workflows/deploy-host.yml.example`.
 
-The host also needs to pull automatically after each commit for James's saves to go live without a manual step. If it doesn't, add the FTP/SFTP workflow (GitHub Secrets) or click the host's Deploy button.
+The host also needs to pull automatically after each commit for James's saves to go live without a manual step. If it doesn't, click **Deploy now** in Purely, or add the FTP/SFTP workflow (GitHub Secrets) described below.
+
+> **Known issue (Purely):** Purely has not always picked up the Action's push to `deploy` automatically. If a content change or design update does not appear live within a few minutes, open Purely → GitHub → **Deploy now**. The optional FTP/SFTP workflow removes this dependency.
 
 ---
 
