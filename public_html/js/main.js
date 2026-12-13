@@ -336,6 +336,23 @@
   });
 
   /* ----------------------------------------------------------
+     Prefill a booking request from an Order Online product
+     ---------------------------------------------------------- */
+  var requestedItem = new URLSearchParams(window.location.search).get("item");
+  if (requestedItem) {
+    var messageField = document.querySelector("#b-message");
+    if (messageField && !messageField.value) {
+      messageField.value = "I'm interested in " + requestedItem + ". ";
+    }
+    var subjectField = document.querySelector(
+      'form[data-enquiry-form] input[name="subject"]'
+    );
+    if (subjectField) {
+      subjectField.value = "Order enquiry — " + requestedItem;
+    }
+  }
+
+  /* ----------------------------------------------------------
      Copy email buttons
      ---------------------------------------------------------- */
   document.querySelectorAll("[data-copy-email]").forEach(function (btn) {

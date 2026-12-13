@@ -5,7 +5,7 @@ The **Nest & Posy** website: a fast static site rebuilt from Wix, with a browser
 - Repository: **https://github.com/james-antcliffstone/nestandposy**
 - Live domain: **https://nestandposy.co.uk**
 - Content editor: **https://app.pagescms.org** (and `nestandposy.co.uk/admin` redirects there)
-- Payments: **SumUp payment links** attached to portfolio/seasonal designs
+- Payments: **SumUp payment links** attached to Order Online products and portfolio/seasonal designs
 
 ---
 
@@ -51,10 +51,10 @@ Pages CMS is the editing interface. It is free for this use.
 3. Open the project. It reads `.pages.yml` automatically and shows these sections:
    - **Blog posts**
    - **Portfolio & seasonal designs**
+   - **Order Online products**
    - **Events & workshops**
-   - **Notifications**
    - **Site settings**
-4. To let someone else edit, open **Collaborators → Invite collaborator** and enter their email. They sign in with that email — **they do not need a GitHub account**.
+4. James is the only editor — no collaborator invite is needed; he signs in with the account that owns the repository.
 
 `nestandposy.co.uk/admin` simply redirects to Pages CMS. Anyone can open the redirect, but Pages CMS requires a login.
 
@@ -64,9 +64,9 @@ Pages CMS is the editing interface. It is free for this use.
 | --- | --- |
 | **Blog posts** | New/edit articles, cover image, date, summary, draft/publish |
 | **Portfolio & seasonal designs** | Add a new design or seasonal collection, image, description, display order, "in season" and "available" flags, optional price and SumUp payment link |
+| **Order Online products** | Add a product to Funeral Flowers, Wedding Florals or Custom Bouquets; set image, price, description, order, availability and an optional SumUp payment link |
 | **Events & workshops** | Add/remove workshops, date text, venue, address, RSVP/Buy Tickets label, details |
-| **Notifications** | Add a notice; publish/pin it. The bell in the header shows the published count |
-| **Site settings** | Studio email, show/hide Notifications in the menu, seasonal announcement bar text/link |
+| **Site settings** | Studio email, seasonal announcement bar text/link |
 
 Saving any of these commits to GitHub and triggers the build.
 
@@ -79,11 +79,11 @@ Saving any of these commits to GitHub and triggers the build.
 This suits a florist's seasonal and bespoke orders, and needs no backend or API keys.
 
 1. In the **SumUp Business App**, create a **Payment Link** for the agreed amount and description.
-2. In Pages CMS, open the relevant **Portfolio & seasonal design**.
-3. Paste the link into **SumUp payment link** and set **Price label** (e.g. `From £45`).
-4. Save. The design now shows a **Pay with SumUp** button; if the link is blank, it shows **Enquire about this design** instead.
+2. In Pages CMS, open the relevant **Order Online product** (or a **Portfolio & seasonal design**).
+3. Paste the link into **SumUp payment link** and set the **Price** (e.g. `From £45`).
+4. Save. The product now shows a **Pay with SumUp** button; if the link is blank, it shows **Order this** and opens the order-request form instead.
 
-Using the **Available to order** and **In season** toggles, James can mark designs as out of season or unavailable. Unavailable designs hide the payment button and show an "out of season" note.
+Prices are deliberately seeded as **Price on request** until real prices are entered in Pages CMS. The **Available to order** and **In season** toggles mark products/designs as seasonal or unavailable.
 
 This avoids taking payment before you've confirmed availability, delivery date, substitutions and price.
 
@@ -100,7 +100,7 @@ For either, SumUp will need:
 - Merchant code (`MC…`) and merchant country/currency (GBP)
 - For the API: an API key (`sup_sk_…`) or OAuth client credentials — **store these server-side only; never put them in the site's HTML/JS, and don't email them**
 - Product list and prices, delivery areas/charges, VAT status, returns/cancellation policy
-- The email address that should receive order notifications
+- The email address that should receive order confirmation emails
 - A backend/serverless host and an HTTPS webhook URL
 
 Until then, payment links are the safe, working option.
@@ -125,9 +125,9 @@ npm run build
 content/
   posts/              blog articles (Markdown + front matter)
   portfolio/          portfolio & seasonal designs
+  products/           Order Online products, categories and prices
   events/             workshops and events
-  notifications/      studio notices
-  settings.yml        announcement bar, email, menu options
+  settings.yml        announcement bar and studio email
 tools/build.mjs       static site generator
 public_html/          generated site (also holds css/js/fonts/images)
   images/             site images + Pages CMS uploads
@@ -153,9 +153,10 @@ That is what allows this machine to push the code and future changes.
 ## Notes on the Wix original
 
 - The three original blog posts were converted to Markdown and are editable in Pages CMS.
-- Notifications start empty; the existing empty state is shown until James publishes one.
-- The announcement bar is off by default; enable it in **Site settings** for seasonal messages ("Peonies are in season…").
-- The cart remains an empty-state page. SumUp payment links bypass the cart; a full basket would be a later WooCommerce/API project.
+- **Order Online** replaces the old Book Online menu item. The three collection pages (Funeral Flowers, Wedding Florals, Custom Bouquets) show products, images and prices.
+- Products are seeded with **Price on request**; add real prices and SumUp links in Pages CMS.
+- The cart remains an empty-state page. Product **Order this** buttons open a pre-filled order-request form; a full basket/SumUp checkout is the next phase.
+- Notifications have been removed from the site, header and CMS.
 - The Memberships page is a "coming soon" mailing-list page, as the Wix version was blank.
 - The original Wix booking was disabled; booking pages now submit a request and James confirms by email.
 - All visitor-facing pages, links, images and blog content from the Wix site are included.

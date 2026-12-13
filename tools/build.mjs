@@ -16,7 +16,6 @@ const settings = fs.existsSync(SETTINGS_FILE)
   ? (loadYaml(fs.readFileSync(SETTINGS_FILE, "utf8")) || {})
   : {};
 const EMAIL = settings.contact_email || "nestandposy@gmail.com";
-const SHOW_NOTIFICATIONS = settings.show_notifications !== false;
 const ANNOUNCEMENT_ENABLED =
   settings.announcement_enabled === true && String(settings.announcement_text || "").trim() !== "";
 
@@ -80,7 +79,6 @@ const esc = (s = "") =>
    Icons
    ---------------------------------------------------------------- */
 const icons = {
-  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>`,
   user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>`,
   bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
@@ -132,16 +130,14 @@ const social = {
    Data
    ---------------------------------------------------------------- */
 function navItems() {
-  const items = [
+  return [
     ["index.html", "Home", "home"],
     ["events.html", "Events", "events"],
-    ["book-online.html", "Book Online", "book"],
+    ["book-online.html", "Order Online", "order"],
     ["portfolio.html", "Portfolio", "portfolio"],
     ["blog.html", "Blog", "blog"],
+    ["memberships.html", "Memberships", "memberships"],
   ];
-  if (SHOW_NOTIFICATIONS) items.push(["notifications.html", "Notifications", "notifications"]);
-  items.push(["memberships.html", "Memberships", "memberships"]);
-  return items;
 }
 
 const services = [
@@ -173,6 +169,16 @@ const services = [
       "Tell us the occasion, colours and feeling you have in mind and we will create a hand-tied bouquet to suit. Perfect for birthdays, anniversaries, thank-yous and just-because moments.",
   },
 ];
+
+const categories = services.map(({ slug, name, image, short, long }) => ({
+  slug,
+  name,
+  image,
+  short,
+  long,
+}));
+
+const productsFor = (categorySlug) => products.filter((product) => product.category === categorySlug);
 
 const gallery = [
   { img: "gallery-bridal.webp", title: "Bridal Bouquet", sub: "Soft sage and rose tones.", cls: "landscape" },
@@ -248,18 +254,21 @@ const events = loadCollection("events")
   }))
   .sort((a, b) => a.order - b.order);
 
-const notifications = loadCollection("notifications")
-  .map(({ slug, data, body }) => ({
+const products = loadCollection("products")
+  .map(({ slug, data, body }, index) => ({
     slug,
     title: data.title || slug,
-    date: formatDate(data.date),
-    sortDate: dateKey(data.date),
-    pinned: data.pinned === true,
-    published: data.published !== false,
-    bodyHtml: renderBody(body),
+    category: data.category || "",
+    image: imageUrl(data.image, "service-custom.jpg"),
+    price: data.price || "",
+    description: data.description || "",
+    order: Number(data.order ?? index + 1),
+    available: data.available !== false,
+    paymentLink: data.payment_link || "",
+    bodyHtml: body.trim() ? renderBody(body) : "",
   }))
-  .filter((notification) => notification.published)
-  .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.sortDate.localeCompare(a.sortDate));
+  .filter((product) => product.category)
+  .sort((a, b) => a.order - b.order);
 
 const address = "North Walsham Garden Centre\nNorwich Road\nNorth Walsham, Norfolk";
 
@@ -296,14 +305,6 @@ function header(active) {
       <a class="icon-btn icon-btn--members" href="memberships.html" aria-label="Members sign in" title="Members sign in">
         ${icons.user}
       </a>
-      ${
-        SHOW_NOTIFICATIONS
-          ? `<a class="icon-btn" href="notifications.html" aria-label="Notifications" title="Notifications">
-        ${icons.bell}
-        ${notifications.length ? `<span class="badge" aria-hidden="true">${notifications.length}</span>` : ""}
-      </a>`
-          : ""
-      }
       <a class="icon-btn" href="cart.html" aria-label="Shopping bag" title="Shopping bag">
         ${icons.bag}
         <span class="cart-count" aria-hidden="true">0</span>
@@ -482,6 +483,38 @@ const serviceCard = (s, boxed = false) => `<article class="service-card${boxed ?
   </div>
 </article>`;
 
+const categoryCard = (c) => `<article class="category-card">
+  <a class="category-card__media" href="order-${c.slug}.html" aria-label="View ${esc(c.name)} flowers and prices">
+    <img src="${IMG}${c.image}" width="1000" height="1000" alt="${esc(c.name)}" loading="lazy">
+  </a>
+  <div class="category-card__body">
+    <h2><a href="order-${c.slug}.html">${esc(c.name)}</a></h2>
+    <p>${esc(c.short)}</p>
+    <a class="text-link" href="order-${c.slug}.html">View flowers &amp; prices ${icons.arrow}</a>
+  </div>
+</article>`;
+
+const productCard = (p) => `<article class="product-card${p.available ? "" : " is-unavailable"}">
+  <div class="product-card__media">
+    <img src="${p.image}" width="1000" height="1000" alt="${esc(p.title)}" loading="lazy">
+    ${p.available ? "" : '<span class="availability-badge availability-badge--muted">Currently unavailable</span>'}
+  </div>
+  <div class="product-card__body">
+    <h2>${esc(p.title)}</h2>
+    ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+    <div class="product-card__foot">
+      <span class="product-card__price">${p.price ? esc(p.price) : "Price on request"}</span>
+      ${
+        p.available
+          ? p.paymentLink
+            ? `<a class="btn" href="${esc(p.paymentLink)}" target="_blank" rel="noopener noreferrer">Pay with SumUp</a>`
+            : `<a class="btn" href="book-${p.category}.html?item=${encodeURIComponent(p.title)}">Order this</a>`
+          : `<a class="text-link" href="book-${p.category}.html?item=${encodeURIComponent(p.title)}">Enquire</a>`
+      }
+    </div>
+  </div>
+</article>`;
+
 const postCard = (p) => `<a class="post-card" href="blog-${p.slug}.html">
   <div class="post-card__media"><img src="${p.image}" width="1200" height="686" alt="${esc(p.title)}" loading="lazy"></div>
   <div class="post-card__body">
@@ -552,7 +585,7 @@ pages["index.html"] = layout({
     <div class="container">
       <div class="section-head reveal">
         <h2>Curated Floral Services</h2>
-        <a class="btn" href="book-online.html">Book Consultation</a>
+        <a class="btn" href="book-online.html">Order Online</a>
       </div>
       <div class="services-panel reveal">
         <div class="service-grid">
@@ -695,42 +728,112 @@ pages["events.html"] = layout({
 `,
 });
 
-/* Book online --------------------------------------------------- */
+/* Order Online -------------------------------------------------- */
 pages["book-online.html"] = layout({
-  title: "Book Online | Floral Consultations — Nest & Posy",
+  title: "Order Online | Flowers & Prices — Nest & Posy",
   description:
-    "Book a floral consultation with Nest & Posy — funeral flowers, wedding florals and custom bouquets in North Walsham, Norfolk.",
-  active: "book",
+    "Order flowers online from Nest & Posy — funeral flowers, wedding florals and custom bouquets, with prices and seasonal availability.",
+  active: "order",
   pathName: "book-online.html",
   content: `
   <section class="page-head page-head--center">
     <div class="container reveal">
-      <span class="eyebrow" style="display:block;margin-bottom:14px">Appointments</span>
-      <h1>Our Services</h1>
-      <p>Choose the service that fits your moment. Every request is personal — we'll confirm availability and details by email.</p>
+      <span class="eyebrow" style="display:block;margin-bottom:14px">Order Online</span>
+      <h1>Order Online</h1>
+      <p>Choose a collection to see the flowers, prices and seasonal availability. We confirm every order personally before payment.</p>
     </div>
   </section>
 
   <section class="section section--tight">
     <div class="container">
-      <div class="service-grid">
-        ${services.map((s) => serviceCard(s, true)).join("\n        ")}
+      <div class="category-grid">
+        ${categories.map((c) => categoryCard(c)).join("\n        ")}
       </div>
 
-      <div style="margin-top:64px;text-align:center" class="reveal">
-        <p style="color:var(--muted)">Not sure which service you need? Tell us a little about the occasion and we'll guide you.</p>
-        <a class="btn btn--outline" href="mailto:${EMAIL}?subject=Floral%20enquiry" style="margin-top:16px">Email the studio</a>
+      <div class="order-steps reveal">
+        <div class="order-step">
+          <span class="order-step__num">01</span>
+          <h2>Choose your flowers</h2>
+          <p>Browse a collection and pick the design that feels right.</p>
+        </div>
+        <div class="order-step">
+          <span class="order-step__num">02</span>
+          <h2>Send your request</h2>
+          <p>Tell us the date, delivery details and any personal touches.</p>
+        </div>
+        <div class="order-step">
+          <span class="order-step__num">03</span>
+          <h2>Confirm &amp; pay</h2>
+          <p>We confirm availability, then send a secure SumUp payment link.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:56px;text-align:center" class="reveal">
+        <p style="color:var(--muted)">Not sure which flowers to choose? We're happy to help.</p>
+        <a class="btn btn--outline" href="mailto:${EMAIL}?subject=Floral%20order%20enquiry" style="margin-top:16px">Email the studio</a>
       </div>
     </div>
   </section>
 `,
 });
 
+/* Category pages ------------------------------------------------ */
+categories.forEach((c) => {
+  const categoryProducts = productsFor(c.slug);
+  pages[`order-${c.slug}.html`] = layout({
+    title: `${c.name} | Order Online — Nest & Posy`,
+    description: `Order ${c.name.toLowerCase()} from Nest & Posy in North Walsham, Norfolk. Browse designs, prices and seasonal availability.`,
+    active: "order",
+    pathName: `order-${c.slug}.html`,
+    content: `
+  <section class="container">
+    <div class="category-hero">
+      <div class="category-hero__media reveal">
+        <img src="${IMG}${c.image}" width="1000" height="1000" alt="${esc(c.name)}">
+      </div>
+      <div class="category-hero__copy reveal">
+        <a class="text-link" href="book-online.html">${icons.chevronLeft} Order Online</a>
+        <span class="eyebrow" style="display:block;margin-top:18px">Order Online</span>
+        <h1 style="margin-top:12px">${esc(c.name)}</h1>
+        <p>${esc(c.long)}</p>
+        <a class="btn btn--outline" href="book-${c.slug}.html">Request a consultation</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      ${categoryProducts.length
+        ? `<div class="product-grid">
+        ${categoryProducts.map((p) => productCard(p)).join("\n        ")}
+      </div>`
+        : `<div class="empty-state" style="padding-top:20px">
+        <div class="empty-state__icon">${icons.flower}</div>
+        <h2 style="font-size:clamp(30px,3.6vw,42px)">Flowers coming soon</h2>
+        <p>We're adding this collection. In the meantime, tell us what you're looking for and we'll create something for you.</p>
+        <a class="btn btn--lg" href="book-${c.slug}.html">Request a consultation</a>
+      </div>`
+      }
+
+      <div class="category-help reveal">
+        <div>
+          <span class="eyebrow">Bespoke orders</span>
+          <h2>Something a little different?</h2>
+          <p>We can create a one-off arrangement for your colour palette, venue or occasion.</p>
+        </div>
+        <a class="btn" href="book-${c.slug}.html">Talk to us about a bespoke design</a>
+      </div>
+    </div>
+  </section>
+`,
+  });
+});
+
 /* Booking pages -------------------------------------------------- */
 services.forEach((s) => {
   pages[`book-${s.slug}.html`] = layout({
-    title: `Book ${s.name} | Nest & Posy`,
-    description: `Request a ${s.name.toLowerCase()} appointment with Nest & Posy in North Walsham, Norfolk.`,
+    title: `Order ${s.name} | Nest & Posy`,
+    description: `Order ${s.name.toLowerCase()} from Nest & Posy in North Walsham, Norfolk — send your request and we'll confirm availability, price and payment.`,
     active: "book",
     pathName: `book-${s.slug}.html`,
     content: `
@@ -741,7 +844,7 @@ services.forEach((s) => {
           <img src="${IMG}${s.image}" width="1000" height="1000" alt="${esc(s.name)}">
         </div>
         <div class="booking__summary">
-          <span class="eyebrow">Consultation</span>
+          <span class="eyebrow">Order Online</span>
           <h1 style="margin-top:12px">${esc(s.name)}</h1>
           <p>${esc(s.long)}</p>
           <div class="booking__facts">
@@ -752,8 +855,8 @@ services.forEach((s) => {
       </aside>
 
       <div class="form-card reveal">
-        <h2>Request an appointment</h2>
-        <p>Fill in your details and preferred date. We'll reply by email to confirm.</p>
+        <h2>Send your request</h2>
+        <p>Tell us what you need, your preferred date and any delivery details. We'll reply to confirm availability, price and payment.</p>
         <form data-enquiry-form data-subject="Booking request — ${esc(s.name)}">
           <input type="hidden" name="subject" value="Booking request — ${esc(s.name)}">
           <input type="hidden" name="service" value="${esc(s.name)}">
@@ -801,7 +904,7 @@ services.forEach((s) => {
             </div>
           </div>
           <button class="btn btn--lg" type="submit">Send request</button>
-          <p class="form-note">This is a request, not a confirmed booking. We'll be in touch to confirm. Prefer email? <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+          <p class="form-note">This is a request, not a confirmed order. We'll be in touch to confirm. Prefer email? <a href="mailto:${EMAIL}">${EMAIL}</a></p>
           <div class="form-status" role="status" aria-live="polite"></div>
         </form>
       </div>
@@ -985,51 +1088,6 @@ posts.forEach((p, i) => {
   });
 });
 
-/* Notifications ------------------------------------------------- */
-pages["notifications.html"] = layout({
-  title: "Notifications | Nest & Posy",
-  description: "Studio news, seasonal updates and notices from Nest & Posy.",
-  active: SHOW_NOTIFICATIONS ? "notifications" : "",
-  pathName: "notifications.html",
-  content: `
-  <section class="page-head page-head--center">
-    <div class="container reveal">
-      <span class="eyebrow">Studio noticeboard</span>
-      <h1>Notifications</h1>
-      <p>Seasonal updates, workshop news and everything happening at Nest &amp; Posy.</p>
-    </div>
-  </section>
-
-  <section class="section section--tight">
-    <div class="container">
-      ${
-        notifications.length
-          ? `<div class="notice-list">
-        ${notifications
-          .map(
-            (n) => `<article class="notice reveal">
-          <div class="notice__meta">
-            ${n.pinned ? '<span class="tag">Pinned</span>' : ""}
-            <time datetime="${n.sortDate}">${esc(n.date)}</time>
-          </div>
-          <h2>${esc(n.title)}</h2>
-          <div class="notice__body">${n.bodyHtml}</div>
-        </article>`
-          )
-          .join("\n        ")}
-      </div>`
-          : `<div class="empty-state" style="padding-top:30px">
-        <div class="empty-state__icon">${icons.bell}</div>
-        <h2 style="font-size:clamp(32px,4vw,46px)">You're all caught up</h2>
-        <p>Seasonal updates, workshop news and studio notices will appear here.</p>
-        <a class="btn btn--lg" href="events.html">See what's on</a>
-      </div>`
-      }
-    </div>
-  </section>
-`,
-});
-
 /* Memberships --------------------------------------------------- */
 pages["memberships.html"] = layout({
   title: "Memberships & Community | Nest & Posy",
@@ -1087,8 +1145,8 @@ pages["cart.html"] = layout({
         <div class="cart-empty">
           ${icons.bag}
           <h2 style="font-size:28px;margin-bottom:10px">Your cart is empty</h2>
-          <p>Browse our services or get in touch to order a bespoke arrangement.</p>
-          <a class="btn btn--lg" href="book-online.html" style="margin-top:20px">Explore services</a>
+          <p>Browse our flowers or get in touch to order a bespoke arrangement.</p>
+          <a class="btn btn--lg" href="book-online.html" style="margin-top:20px">Browse flowers</a>
         </div>
       </div>
       <aside class="cart-summary">

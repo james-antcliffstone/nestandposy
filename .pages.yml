@@ -105,6 +105,59 @@ content:
         label: Extra detail (optional)
         type: rich-text
 
+  - name: products
+    label: Order Online products
+    icon: ShoppingBag01
+    type: collection
+    path: content/products
+    filename: "{primary}.md"
+    view:
+      fields: [title, category, price, order]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Product name
+        type: string
+        required: true
+      - name: category
+        label: Collection
+        type: select
+        options:
+          values:
+            - { value: funeral-flowers, label: Funeral Flowers }
+            - { value: wedding-florals, label: Wedding Florals }
+            - { value: custom-bouquets, label: Custom Bouquets }
+        required: true
+      - name: image
+        label: Image
+        type: image
+        options:
+          rename: safe
+      - name: price
+        label: Price (leave blank for "Price on request")
+        type: string
+        default: ""
+      - name: description
+        label: Description
+        type: text
+      - name: order
+        label: Display order
+        type: number
+        default: 10
+      - name: available
+        label: Available to order
+        type: boolean
+        default: true
+      - name: payment_link
+        label: SumUp payment link (optional)
+        type: string
+        default: ""
+      - name: body
+        label: Extra detail (optional)
+        type: rich-text
+
   - name: events
     label: Events & workshops
     icon: Calendar01
@@ -140,38 +193,6 @@ content:
         label: More info
         type: text
 
-  - name: notifications
-    label: Notifications
-    icon: Notification01
-    type: collection
-    path: content/notifications
-    filename: "{year}-{month}-{day}-{primary}.md"
-    view:
-      fields: [title, date, published]
-      default:
-        sort: date
-        order: desc
-    fields:
-      - name: title
-        label: Title
-        type: string
-        required: true
-      - name: date
-        label: Date
-        type: date
-        required: true
-      - name: published
-        label: Published
-        type: boolean
-        default: true
-      - name: pinned
-        label: Pin to the top
-        type: boolean
-        default: false
-      - name: body
-        label: Message
-        type: rich-text
-
   - name: settings
     label: Site settings
     icon: Settings01
@@ -181,10 +202,6 @@ content:
       - name: contact_email
         label: Studio email
         type: string
-      - name: show_notifications
-        label: Show notifications in the menu
-        type: boolean
-        default: true
       - name: announcement_enabled
         label: Show the announcement bar
         type: boolean
