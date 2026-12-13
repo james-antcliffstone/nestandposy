@@ -265,7 +265,7 @@ const categories = services.map(({ slug, name, image, short, long }) => ({
 const faqs = [
   {
     q: "How do I place an order?",
-    a: "Choose a collection, select the design you like and send us the date, delivery details and any personal touches. We will confirm availability and the final price, then send a secure SumUp payment link.",
+    a: "Choose a collection, select the design you like and send us the date, delivery details and any personal touches. We will confirm availability and the final price, then arrange payment.",
   },
   {
     q: "Can I request a bespoke design?",
@@ -277,7 +277,7 @@ const faqs = [
   },
   {
     q: "How do I pay?",
-    a: "Once your order is confirmed, we will send a secure SumUp payment link by email. We do not store card details on this website.",
+    a: "We accept all major debit and credit cards as well as cash if ordering from our premises in North Walsham.",
   },
   {
     q: "Do you deliver?",
@@ -935,7 +935,7 @@ pages["book-online.html"] = layout({
         <div class="order-step">
           <span class="order-step__num">03</span>
           <h2>Confirm &amp; pay</h2>
-          <p>We confirm availability, then send a secure SumUp payment link.</p>
+          <p>We confirm availability and the final price, then arrange payment.</p>
         </div>
       </div>
 
@@ -1642,7 +1642,7 @@ Nest & Posy is based at North Walsham Garden Centre, Norwich Road, North Walsham
 - Browse a collection, choose a design and send an order request with the date and delivery details.
 - Prices shown as "Price on request" require a quote; other prices are starting prices and are confirmed with the order.
 - The studio confirms availability and the final price before payment.
-- Payment is taken by a secure SumUp payment link after confirmation. No card details are stored on this website.
+- We accept all major debit and credit cards, as well as cash, when ordering from our premises in North Walsham. For remote orders, payment is arranged when the order is confirmed.
 - Delivery and collection options are confirmed with each order.
 
 ## Journal
