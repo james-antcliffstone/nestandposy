@@ -265,7 +265,7 @@ const categories = services.map(({ slug, name, image, short, long }) => ({
 const faqs = [
   {
     q: "How do I place an order?",
-    a: "Choose a collection, select the design you like and send us the date, delivery details and any personal touches. We will confirm availability and the final price, then arrange payment.",
+    a: "Choose the type of flowers that you desire from our product pages, add them to the basket and follow our secure easy-to-use checkout facility. You will then receive a confirmation of your order via email.",
   },
   {
     q: "Can I request a bespoke design?",
@@ -372,7 +372,6 @@ const products = loadCollection("products")
     description: data.description || "",
     order: Number(data.order ?? index + 1),
     available: data.available !== false,
-    paymentLink: data.payment_link || "",
     bodyHtml: body.trim() ? renderBody(body) : "",
   }))
   .filter((product) => product.category)
@@ -413,7 +412,7 @@ function header(active) {
       <a class="icon-btn icon-btn--members" href="memberships.html" aria-label="Members sign in" title="Members sign in">
         ${icons.user}
       </a>
-      <a class="icon-btn" href="cart.html" aria-label="Shopping bag" title="Shopping bag">
+      <a class="icon-btn" href="cart.html" aria-label="Shopping bag, 0 items" title="Shopping bag">
         ${icons.bag}
         <span class="cart-count" aria-hidden="true">0</span>
       </a>
@@ -426,7 +425,7 @@ function header(active) {
 
   <nav class="container mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
         ${mobile}
-        <a href="cart.html">Shopping bag (0)</a>
+        <a href="cart.html" data-cart-label>Shopping bag (0)</a>
   </nav>
 </header>`;
 }
@@ -601,6 +600,7 @@ ${content}
     </div>
   </div>
   <script src="js/main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="js/shop.js" defer></script>
   ${extra}
 </body>
 </html>
@@ -633,9 +633,12 @@ const productCard = (p) => `<article class="product-card${p.available ? "" : " i
       <span class="product-card__price">${p.price ? esc(p.price) : "Price on request"}</span>
       ${
         p.available
-          ? p.paymentLink
-            ? `<a class="btn" href="${esc(p.paymentLink)}" target="_blank" rel="noopener noreferrer">Pay with SumUp</a>`
-            : `<a class="btn" href="book-${p.category}.html?item=${encodeURIComponent(p.title)}">Order this</a>`
+          ? `<button class="btn" type="button" data-add-to-basket
+              data-slug="${esc(p.slug)}"
+              data-title="${esc(p.title)}"
+              data-price="${esc(p.price || "Price on request")}"
+              data-image="${p.image}"
+              data-category="${esc(p.category)}">Add to basket</button>`
           : `<a class="text-link" href="book-${p.category}.html?item=${encodeURIComponent(p.title)}">Enquire</a>`
       }
     </div>
@@ -1479,37 +1482,111 @@ pages["memberships.html"] = layout({
 
 /* Cart ---------------------------------------------------------- */
 pages["cart.html"] = layout({
-  title: "Your Cart | Nest & Posy",
-  description: "Your Nest & Posy shopping bag.",
+  title: "Your Basket | Nest & Posy",
+  description: "Review the flowers in your Nest & Posy basket and continue to checkout.",
   active: "cart",
   pathName: "cart.html",
   robots: "noindex,follow",
   content: `
   <section class="page-head">
     <div class="container reveal">
-      <h1 style="font-size:clamp(44px,5vw,66px)">Your Cart</h1>
+      <h1 style="font-size:clamp(44px,5vw,66px)">Your Basket</h1>
+      <p>Review your flowers, then continue to our secure checkout.</p>
     </div>
   </section>
 
   <section class="container">
-    <div class="cart-layout">
-      <div class="cart-main">
-        <p style="font-size:14px;color:var(--muted)">0 items</p>
-        <div class="cart-empty">
-          ${icons.bag}
-          <h2 style="font-size:28px;margin-bottom:10px">Your cart is empty</h2>
-          <p>Browse our flowers or get in touch to order a bespoke arrangement.</p>
-          <a class="btn btn--lg" href="book-online.html" style="margin-top:20px">Browse flowers</a>
+    <div class="cart-layout" id="cart-layout">
+      <div class="cart-main" id="cart-main"></div>
+      <aside class="cart-summary" id="cart-summary"></aside>
+    </div>
+    <noscript>
+      <p>The basket needs JavaScript. You can email your order to <a href="mailto:${EMAIL}">${EMAIL}</a> instead.</p>
+    </noscript>
+  </section>
+`,
+});
+
+/* Checkout ------------------------------------------------------ */
+pages["checkout.html"] = layout({
+  title: "Checkout | Nest & Posy",
+  description: "Complete your Nest & Posy order request.",
+  active: "order",
+  pathName: "checkout.html",
+  robots: "noindex,follow",
+  content: `
+  <section class="page-head">
+    <div class="container reveal">
+      <span class="eyebrow" style="display:block;margin-bottom:14px">Secure checkout</span>
+      <h1 style="font-size:clamp(40px,4.8vw,64px)">Checkout</h1>
+      <p>Tell us where and when the flowers are needed. We'll confirm availability and the final price, then arrange payment.</p>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="checkout-layout" id="checkout-layout">
+        <div class="checkout-summary" id="checkout-summary"></div>
+
+        <div class="form-card">
+          <h2>Your details</h2>
+          <p>No card details are taken on this page. Payment is confirmed with your order by email.</p>
+          <form id="checkout-form" data-endpoint="">
+            <div class="form-grid">
+              <div class="field">
+                <label for="c-name">Your name <span class="req">*</span></label>
+                <input id="c-name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="c-email">Email <span class="req">*</span></label>
+                <input id="c-email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="c-phone">Phone</label>
+                <input id="c-phone" name="phone" type="tel" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="c-fulfilment">Delivery or collection <span class="req">*</span></label>
+                <select id="c-fulfilment" name="fulfilment" required>
+                  <option value="">Please choose</option>
+                  <option>Delivery</option>
+                  <option>Collection from North Walsham</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-date">Preferred date <span class="req">*</span></label>
+                <input id="c-date" name="preferred_date" type="date" required>
+              </div>
+              <div class="field field--full">
+                <label for="c-address">Delivery address (if applicable)</label>
+                <textarea id="c-address" name="address" placeholder="House name or number, street, town, postcode"></textarea>
+              </div>
+              <div class="field field--full">
+                <label for="c-message">Card message</label>
+                <textarea id="c-message" name="card_message" placeholder="The message to include with the flowers"></textarea>
+              </div>
+              <div class="field field--full">
+                <label for="c-notes">Anything else we should know?</label>
+                <textarea id="c-notes" name="notes" placeholder="Colour preferences, allergies, delivery instructions…"></textarea>
+              </div>
+            </div>
+            <button class="btn btn--lg" type="submit">Send order request</button>
+            <p class="form-note">We'll reply by email to confirm availability, the final price and payment. By sending this request you agree to be contacted about your order.</p>
+            <div class="form-status" role="status" aria-live="polite"></div>
+          </form>
+          <div id="checkout-confirmation" class="checkout-confirmation" hidden></div>
         </div>
       </div>
-      <aside class="cart-summary">
-        <h2>Order summary</h2>
-        <div class="cart-row"><span>Subtotal</span><span>£0.00</span></div>
-        <div class="cart-row"><span>Delivery</span><span>Calculated at checkout</span></div>
-        <div class="cart-row cart-row--total"><span>Total</span><span>£0.00</span></div>
-        <a class="btn btn--block" href="book-online.html">Continue shopping</a>
-        <p style="margin-top:14px;font-size:12.5px;color:var(--muted)">For bespoke orders, please email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-      </aside>
+
+      <div class="empty-state" id="checkout-empty" hidden>
+        <div class="empty-state__icon">${icons.bag}</div>
+        <h2 style="font-size:clamp(30px,3.6vw,44px)">Your basket is empty</h2>
+        <p>Add some flowers before checking out.</p>
+        <a class="btn btn--lg" href="book-online.html">Browse flowers</a>
+      </div>
+      <noscript>
+        <p>The checkout needs JavaScript. You can email your order to <a href="mailto:${EMAIL}">${EMAIL}</a> instead.</p>
+      </noscript>
     </div>
   </section>
 `,
@@ -1552,7 +1629,7 @@ for (const [file, html] of Object.entries(pages)) {
 const buildDate = new Date().toISOString().slice(0, 10);
 const postDates = new Map(posts.map((p) => [`blog-${p.slug}.html`, p.sortDate]));
 const urls = Object.keys(pages)
-  .filter((f) => f !== "404.html" && f !== "cart.html" && f !== "memberships.html")
+  .filter((f) => f !== "404.html" && f !== "cart.html" && f !== "checkout.html" && f !== "memberships.html")
   .map((f) => {
     const lastmod = postDates.get(f) || buildDate;
     return `  <url><loc>${SITE}/${f === "index.html" ? "" : f}</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq><priority>${f === "index.html" ? "1.0" : "0.7"}</priority></url>`;
@@ -1615,11 +1692,11 @@ const aiAgents = [
   "meta-externalagent",
 ];
 const aiRules = aiAgents
-  .map((agent) => `User-agent: ${agent}\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\n`)
+  .map((agent) => `User-agent: ${agent}\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\nDisallow: /checkout.html\n`)
   .join("\n");
 fs.writeFileSync(
   path.join(OUT, "robots.txt"),
-  `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\n\n${aiRules}\nSitemap: ${SITE}/sitemap.xml\n# AI-readable index: ${SITE}/llms.txt\n`
+  `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart.html\nDisallow: /checkout.html\n\n${aiRules}\nSitemap: ${SITE}/sitemap.xml\n# AI-readable index: ${SITE}/llms.txt\n`
 );
 
 /* AI-readable index -------------------------------------------- */
@@ -1639,7 +1716,7 @@ ${categories.map((c) => `- [${c.name}](${SITE}/order-${c.slug}.html)`).join("\n"
 Nest & Posy is based at North Walsham Garden Centre, Norwich Road, North Walsham, Norfolk. The studio creates seasonal, hand-tied and bespoke floristry for weddings, funerals, celebrations and everyday moments. The style is natural, romantic and garden-inspired, using seasonal British blooms wherever possible.
 
 ## Ordering and payment
-- Browse a collection, choose a design and send an order request with the date and delivery details.
+- Choose the flowers you desire from the product pages, add them to the basket and follow the secure checkout facility. You will then receive an order confirmation by email.
 - Prices shown as "Price on request" require a quote; other prices are starting prices and are confirmed with the order.
 - The studio confirms availability and the final price before payment.
 - We accept all major debit and credit cards, as well as cash, when ordering from our premises in North Walsham. For remote orders, payment is arranged when the order is confirmed.

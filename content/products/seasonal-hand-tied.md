@@ -6,5 +6,4 @@ price: ''
 description: A generous hand-tied bouquet using the best of the season.
 order: 1
 available: true
-payment_link: ''
 ---

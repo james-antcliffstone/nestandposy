@@ -6,5 +6,4 @@ price: ''
 description: A gentle arrangement of roses and seasonal foliage.
 order: 3
 available: true
-payment_link: ''
 ---

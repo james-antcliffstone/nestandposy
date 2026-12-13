@@ -6,5 +6,4 @@ price: ''
 description: Ceremony flowers for an arch, aisle or entrance.
 order: 3
 available: true
-payment_link: ''
 ---

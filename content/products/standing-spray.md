@@ -6,5 +6,4 @@ price: ''
 description: An elegant standing spray for the service or wake.
 order: 2
 available: true
-payment_link: ''
 ---

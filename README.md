@@ -5,7 +5,7 @@ The **Nest & Posy** website: a fast static site rebuilt from Wix, with a browser
 - Repository: **https://github.com/james-antcliffstone/nestandposy**
 - Live domain: **https://nestandposy.co.uk**
 - Content editor: **https://app.pagescms.org** (and `nestandposy.co.uk/admin` redirects there)
-- Payments: **SumUp payment links** attached to Order Online products and portfolio/seasonal designs
+- Payments: cards/cash at the North Walsham premises, or arranged by email; SumUp links remain available for portfolio designs and future online card payments
 
 ---
 
@@ -66,7 +66,7 @@ Pages CMS is the editing interface. It is free for this use.
 | --- | --- |
 | **Blog posts** | New/edit articles, cover image, date, summary, draft/publish |
 | **Portfolio & seasonal designs** | Add a new design or seasonal collection, image, description, display order, "in season" and "available" flags, optional price and SumUp payment link |
-| **Order Online products** | Add a product to Funeral Flowers, Wedding Florals or Custom Bouquets; set image, price, description, order, availability and an optional SumUp payment link |
+| **Order Online products** | Add a product to Funeral Flowers, Wedding Florals or Custom Bouquets; set image, price, description, order and availability. Products appear in the basket checkout |
 | **Events & workshops** | Add/remove workshops, date text, venue, address, RSVP/Buy Tickets label, details |
 | **Site settings** | Studio email, seasonal announcement bar text/link |
 
@@ -76,22 +76,33 @@ Saving any of these commits to GitHub and triggers the build.
 
 ## SumUp payments
 
-### Recommended now: payment links after confirmation
+### Payment links after confirmation
 
 This suits a florist's seasonal and bespoke orders, and needs no backend or API keys.
 
 1. In the **SumUp Business App**, create a **Payment Link** for the agreed amount and description.
-2. In Pages CMS, open the relevant **Order Online product** (or a **Portfolio & seasonal design**).
+2. In Pages CMS, open the relevant **Portfolio & seasonal design**.
 3. Paste the link into **SumUp payment link** and set the **Price** (e.g. `From £45`).
-4. Save. The product now shows a **Pay with SumUp** button; if the link is blank, it shows **Order this** and opens the order-request form instead.
+4. Save. The design shows a **Pay with SumUp** button; if the link is blank, it shows **Enquire about this design** instead.
+
+For **Order Online products**, the new basket checkout sends the order to the studio. Payment is then confirmed by email — card or cash at the North Walsham premises, or a payment link for remote orders.
 
 Prices are deliberately seeded as **Price on request** until real prices are entered in Pages CMS. The **Available to order** and **In season** toggles mark products/designs as seasonal or unavailable.
 
 This avoids taking payment before you've confirmed availability, delivery date, substitutions and price.
 
-### Later: full online checkout
+### Basket and checkout (live now)
 
-If you want customers to pay on the site with a basket and delivery options, the realistic routes are:
+- Product cards have **Add to basket**; the basket is stored in the browser (`localStorage`).
+- `/cart.html` shows quantities, removes items and calculates a subtotal. Products with no fixed price show **Price on request** and the total becomes **To be confirmed**.
+- `/checkout.html` collects name, contact, delivery/collection, date, address and card message. It does not take card details.
+- By default the order is composed as an email to `nestandposy@gmail.com`; the customer sends it and the studio replies with confirmation and payment details.
+- To submit orders directly without the customer's email app, set `data-endpoint` on `#checkout-form` to a Formspree/FormSubmit/Web3Forms endpoint. The form already supports this.
+- The checkout page and cart are `noindex` and excluded from the sitemap.
+
+### Later: card payment at checkout
+
+The basket and order checkout are in place; taking card payment inside that checkout is the remaining step. The realistic routes are:
 
 - **WordPress + WooCommerce + the official SumUp WooCommerce plugin** — the simplest no-code full checkout, but it means moving the site to WordPress and maintaining it.
 - **SumUp Online Payments API** — hosted checkout created by a server-side endpoint (PHP 8.2+ with the SumUp PHP SDK, or a serverless function), plus webhooks to confirm payment. More control, more code.
@@ -118,7 +129,7 @@ The site is built to be discoverable by search engines and AI assistants:
 - JSON-LD for the business (`Florist`/`LocalBusiness`), `WebSite`, `WebPage`, `BreadcrumbList`, `CollectionPage`, `Product`/`Offer`, `BlogPosting`, `VisualArtwork`, `Service`, `FAQPage` and `Event`
 - Visible breadcrumbs, product/price content and an ordering FAQ in plain HTML
 - `sitemap.xml` with `lastmod`, `feed.xml` RSS, `llms.txt` and a `robots.txt` that explicitly allows major AI search crawlers
-- `noindex` on the cart, memberships, 404 and admin; the admin area is also disallowed in `robots.txt`
+- `noindex` on the cart, checkout, memberships, 404 and admin; those areas are also disallowed in `robots.txt`
 - Descriptive image alt text, lazy loading and no JavaScript-only content
 
 **This does not guarantee Google rankings or that an AI will recommend the shop.** It makes the site eligible and easy to understand. Local visibility still depends on:
@@ -157,6 +168,8 @@ content/
 tools/build.mjs       static site generator
 public_html/          generated site (also holds css/js/fonts/images)
   images/             site images + Pages CMS uploads
+  js/shop.js          basket, cart and checkout
+  checkout.html       basket checkout (generated, noindex)
   admin/index.html    redirect to the content editor
 .pages.yml            Pages CMS editor configuration
 .github/workflows/    build & publish automation
@@ -181,7 +194,7 @@ That is what allows this machine to push the code and future changes.
 - The three original blog posts were converted to Markdown and are editable in Pages CMS.
 - **Order Online** replaces the old Book Online menu item. The three collection pages (Funeral Flowers, Wedding Florals, Custom Bouquets) show products, images and prices.
 - Products are seeded with **Price on request**; add real prices and SumUp links in Pages CMS.
-- The cart remains an empty-state page. Product **Order this** buttons open a pre-filled order-request form; a full basket/SumUp checkout is the next phase.
+- The **Add to basket → basket → checkout** flow is live. Checkout sends the order request to the studio by email (or a configured form endpoint), then the studio confirms availability, price and payment. Card payment at checkout is the next phase.
 - Notifications have been removed from the site, header and CMS.
 - The Memberships page is a "coming soon" mailing-list page, as the Wix version was blank.
 - The original Wix booking was disabled; booking pages now submit a request and James confirms by email.

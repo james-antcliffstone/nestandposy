@@ -150,10 +150,6 @@ content:
         label: Available to order
         type: boolean
         default: true
-      - name: payment_link
-        label: SumUp payment link (optional)
-        type: string
-        default: ""
       - name: body
         label: Extra detail (optional)
         type: rich-text
