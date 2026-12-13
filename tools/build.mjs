@@ -455,18 +455,6 @@ ${content}
 /* ----------------------------------------------------------------
    Reusable blocks
    ---------------------------------------------------------------- */
-const serviceCard = (s, boxed = false) => `<article class="service-card${boxed ? " service-card--boxed" : ""}">
-  <a class="service-card__media" href="book-${s.slug}.html" aria-label="Book ${esc(s.name)}">
-    <img src="${IMG}${s.image}" width="1000" height="1000" alt="${esc(s.name)}" loading="lazy">
-  </a>
-  <div class="service-card__body">
-    <h3><a href="book-${s.slug}.html" style="text-decoration:none">${esc(s.name)}</a></h3>
-    <div class="service-card__rule"></div>
-    <div class="service-card__meta">${icons.clock}<span>${esc(s.duration)}</span></div>
-    <a class="btn" href="book-${s.slug}.html">${boxed ? "Book Now" : "Inquire Now"}</a>
-  </div>
-</article>`;
-
 const categoryCard = (c) => `<article class="category-card">
   <a class="category-card__media" href="order-${c.slug}.html" aria-label="View ${esc(c.name)} flowers and prices">
     <img src="${IMG}${c.image}" width="1000" height="1000" alt="${esc(c.name)}" loading="lazy">
@@ -573,7 +561,7 @@ pages["index.html"] = layout({
       </div>
       <div class="services-panel reveal">
         <div class="service-grid">
-          ${services.map((s) => serviceCard(s)).join("\n          ")}
+          ${categories.map((c) => categoryCard(c)).join("\n          ")}
         </div>
       </div>
     </div>
